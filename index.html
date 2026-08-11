@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadence ⇄ Flow — Scrum & Kanban interview prep</title>
+<meta name="description" content="Interactive interview prep: Scrum vs Kanban, every delivery metric explained, Jira setup for both, flashcards and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F7F4; --card:#FFFFFF; --ink:#1B2421; --muted:#5B655F; --line:#E1E5DE;
+  --sprint:#4A43B5; --sprint-soft:#ECEBF9; --sprint-deep:#322D7E;
+  --flow:#0B7A66; --flow-soft:#E0F1EB; --flow-deep:#0A5145;
+  --amber:#98620A; --amber-soft:#FAF0DB;
+  --disp:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Public Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --r:10px; --rlg:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+a{color:var(--sprint)}
+:focus-visible{outline:2px solid var(--sprint);outline-offset:2px;border-radius:4px}
+
+/* ---------- header / tab rail ---------- */
+header{position:sticky;top:0;z-index:40;background:rgba(246,247,244,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
+.brand{font-family:var(--mono);font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand .mark{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.brand .mark i{font-style:normal;padding:2px 7px;font-weight:500}
+.brand .mark i:first-child{background:var(--sprint);color:#fff}
+.brand .mark i:last-child{background:var(--flow);color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav::-webkit-scrollbar{display:none}
+.tab{font-family:var(--mono);font-size:13.5px;border:1px solid transparent;background:none;color:var(--muted);
+  padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink);border-color:var(--line);background:var(--card)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ---------- panels ---------- */
+main section[data-panel]{display:none;padding:34px 0 70px}
+main section[data-panel].active{display:block}
+
+/* ---------- hero ---------- */
+.hero{padding:52px 0 10px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.04;letter-spacing:-.015em;margin:12px 0 16px;max-width:19ch}
+h1 .cad{color:var(--sprint)} h1 .flo{color:var(--flow)}
+.lede{max-width:62ch;color:var(--muted);font-size:18px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.duality{border:1px solid var(--line);border-radius:var(--rlg);background:var(--card);padding:20px 20px 14px}
+.duality .lane{display:flex;align-items:center;gap:14px;padding:12px 4px}
+.duality .lane + .lane{border-top:1px dashed var(--line)}
+.lane .tag{font-family:var(--mono);font-size:12px;width:78px;flex:none}
+.lane.sprint .tag{color:var(--sprint-deep)} .lane.flow .tag{color:var(--flow-deep)}
+.lane svg{width:100%;height:44px;display:block}
+@media (prefers-reduced-motion: no-preference){
+  .dot-step{animation:step 4s steps(4,end) infinite}
+  .dot-flow1{animation:glide 3.2s linear infinite}
+  .dot-flow2{animation:glide 3.2s linear infinite 1.1s}
+  .dot-flow3{animation:glide 3.2s linear infinite 2.2s}
+}
+@keyframes step{from{transform:translateX(0)}to{transform:translateX(232px)}}
+@keyframes glide{from{transform:translateX(-20px);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translateX(300px);opacity:0}}
+
+/* ---------- cards & structure ---------- */
+h2{font-family:var(--disp);font-weight:600;font-size:clamp(25px,3.4vw,34px);letter-spacing:-.01em;margin:0 0 6px}
+h3{font-family:var(--disp);font-weight:600;font-size:20px;margin:0 0 6px}
+.section-head{margin:26px 0 18px;max-width:70ch}
+.section-head p{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rlg);padding:22px}
+.card.sprint{border-left:4px solid var(--sprint)}
+.card.flow{border-left:4px solid var(--flow)}
+.card.both{border-left:4px solid var(--ink)}
+.card.trap{border-left:4px solid var(--amber);background:var(--amber-soft)}
+.chip{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.chip.sprint{background:var(--sprint-soft);color:var(--sprint-deep)}
+.chip.flow{background:var(--flow-soft);color:var(--flow-deep)}
+.chip.both{background:#EDEEEA;color:var(--ink)}
+.chip.trap{background:#F2E2C2;color:var(--amber)}
+.metric{margin-bottom:14px}
+.metric .term{font-family:var(--mono);font-weight:500;font-size:15px}
+.metric p{color:var(--muted);font-size:15.5px;margin-top:2px}
+.metric .why{color:var(--ink)}
+.trapline{font-size:14.5px;color:var(--amber);margin-top:4px}
+.trapline b{font-family:var(--mono);font-weight:500;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+ul.clean{list-style:none} ul.clean li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+ul.clean li:last-child{border:0}
+ul.clean li::before{content:"— ";color:var(--muted)}
+
+/* ---------- comparison table ---------- */
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--rlg);overflow:hidden;font-size:15px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;background:#F0F2ED}
+th.s{color:var(--sprint-deep)} th.k{color:var(--flow-deep)}
+td:first-child{font-family:var(--mono);font-size:13px;color:var(--muted);width:19%}
+.tblwrap{overflow-x:auto;border-radius:var(--rlg)}
+
+/* ---------- steps / accordions ---------- */
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px}
+summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;gap:12px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary .num{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--muted);flex:none}
+summary::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--muted)}
+details[open] summary::after{content:"–"}
+details .body{padding:0 18px 16px;color:var(--muted);font-size:15.5px}
+details .body code, .path{font-family:var(--mono);font-size:13px;background:#F0F2ED;border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+details .body p+p{margin-top:8px}
+.note{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-top:14px}
+
+/* ---------- interactive labs ---------- */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--rlg);padding:22px;margin:18px 0}
+.lab h3{display:flex;align-items:baseline;gap:10px}
+.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:12px 0 6px;font-size:14.5px}
+.controls label{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:13px;cursor:pointer}
+input[type="range"]{accent-color:var(--sprint);width:150px}
+.flowui input[type="range"]{accent-color:var(--flow)}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--sprint);width:16px;height:16px}
+.readout{font-family:var(--mono);font-size:13.5px;background:#F0F2ED;border-radius:8px;padding:10px 14px;margin-top:12px;line-height:1.7}
+.readout b{color:var(--sprint-deep)} .flowui .readout b{color:var(--flow-deep)}
+.btn{font-family:var(--mono);font-size:13.5px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+  padding:9px 18px;border-radius:999px;cursor:pointer}
+.btn:hover{opacity:.85}
+.btn.ghost{background:transparent;color:var(--ink)}
+svg text{font-family:var(--mono);font-size:11.5px;fill:var(--muted)}
+svg .axis{stroke:#C9CFC7;stroke-width:1}
+svg .ideal{stroke:#AEB6AC;stroke-width:1.2;stroke-dasharray:5 5;fill:none}
+svg .actual{stroke:var(--sprint);stroke-width:2.2;fill:none;stroke-linejoin:round}
+
+/* ---------- flashcards ---------- */
+.fc-stage{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;width:100%;min-height:230px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s;border:0;background:none;display:block;text-align:left;font:inherit;color:inherit}
+@media (prefers-reduced-motion: reduce){.fc{transition:none}}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:var(--rlg);
+  background:var(--card);padding:26px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.fc .back{transform:rotateY(180deg);background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fc .back .trapline{color:#EFC981}
+.fc .term-big{font-family:var(--disp);font-weight:600;font-size:30px}
+.fc .hint{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.fc .back p{font-size:15.5px}
+.fc-nav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px;font-family:var(--mono);font-size:13.5px}
+
+/* ---------- quiz ---------- */
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--rlg);padding:20px;margin-bottom:14px}
+.q h4{font-size:16.5px;margin-bottom:10px}
+.q h4 .qn{font-family:var(--mono);font-size:13px;color:var(--muted);margin-right:8px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;font-size:15px;cursor:pointer}
+.q label:hover{background:#F0F2ED}
+.q .why{display:none;margin-top:10px;font-size:14.5px;border-radius:8px;padding:10px 14px}
+.q.correct .why{display:block;background:var(--flow-soft);color:var(--flow-deep)}
+.q.wrong .why{display:block;background:#F9E7E2;color:#8A3B22}
+.q.correct{border-color:var(--flow)} .q.wrong{border-color:#C96A4A}
+.score{font-family:var(--mono);font-size:15px;margin-left:14px}
+
+/* ---------- misc ---------- */
+.kicker{font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:14px}
+footer{border-top:1px solid var(--line);padding:26px 0 48px;color:var(--muted);font-size:14px;font-family:var(--mono)}
+.spacer{height:26px}
+@media(max-width:840px){
+  .hero-grid,.grid2,.grid3{grid-template-columns:1fr}
+  .hero{padding-top:34px}
+  body{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="mark"><i>S</i><i>K</i></span> cadence ⇄ flow</div>
+    <nav role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-tab="scrum" aria-selected="false">Scrum</button>
+      <button class="tab" role="tab" data-tab="kanban" aria-selected="false">Kanban</button>
+      <button class="tab" role="tab" data-tab="metrics" aria-selected="false">Metrics lab</button>
+      <button class="tab" role="tab" data-tab="jira" aria-selected="false">Jira setup</button>
+      <button class="tab" role="tab" data-tab="drill" aria-selected="false">Interview drill</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============================================================ OVERVIEW -->
+<section data-panel="overview" class="active">
+  <div class="wrap">
+    <div class="hero hero-grid">
+      <div>
+        <p class="eyebrow">PM / PMO interview prep</p>
+        <h1>One backlog, two clocks: <span class="cad">cadence</span> vs <span class="flo">flow</span>.</h1>
+        <p class="lede">Scrum and Kanban solve the same problem — turning a backlog into shipped work — with opposite commitment models. Everything else (ceremonies, metrics, Jira config, reporting) falls out of that one difference. Master the difference and you can argue either side in the room.</p>
+      </div>
+      <div class="duality" aria-hidden="true">
+        <div class="lane sprint">
+          <span class="tag">SPRINT</span>
+          <svg viewBox="0 0 300 44">
+            <path d="M8 8 v28 M8 8 h8 M8 36 h8 M292 8 v28 M292 8 h-8 M292 36 h-8" stroke="#4A43B5" stroke-width="1.6" fill="none"/>
+            <line x1="79" y1="12" x2="79" y2="32" stroke="#ECEBF9" stroke-width="2"/>
+            <line x1="150" y1="12" x2="150" y2="32" stroke="#ECEBF9" stroke-width="2"/>
+            <line x1="221" y1="12" x2="221" y2="32" stroke="#ECEBF9" stroke-width="2"/>
+            <circle class="dot-step" cx="26" cy="22" r="6" fill="#4A43B5"/>
+          </svg>
+        </div>
+        <div class="lane flow">
+          <span class="tag">KANBAN</span>
+          <svg viewBox="0 0 300 44">
+            <line x1="4" y1="22" x2="296" y2="22" stroke="#E0F1EB" stroke-width="3"/>
+            <circle class="dot-flow1" cx="10" cy="22" r="6" fill="#0B7A66"/>
+            <circle class="dot-flow2" cx="10" cy="22" r="6" fill="#0B7A66" opacity=".75"/>
+            <circle class="dot-flow3" cx="10" cy="22" r="6" fill="#0B7A66" opacity=".5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>The whole argument in one table</h2>
+      <p>If the interview only allowed one artifact, it would be this. Every row is a consequence of the commitment model in row one.</p>
+    </div>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th></th><th class="s">Scrum (sprints)</th><th class="k">Kanban</th></tr></thead>
+      <tbody>
+        <tr><td>Commitment</td><td>Fixed scope for a fixed timebox, agreed at sprint planning. Scope is protected mid-sprint.</td><td>No batch commitment. A cycle-time expectation per item ("85% within 6 days") replaces the promise.</td></tr>
+        <tr><td>Change intake</td><td>New work waits for the next planning session (or a small, explicit buffer).</td><td>Reprioritize the queue at any moment; the next pull picks it up.</td></tr>
+        <tr><td>Planning</td><td>Sprint planning every 1–4 weeks; capacity from velocity.</td><td>Continuous replenishment; capacity governed by WIP limits.</td></tr>
+        <tr><td>Forecasting</td><td>Deterministic-ish: scope ÷ velocity = sprints. Roadmaps by sprint count.</td><td>Probabilistic: Monte Carlo on throughput → "85% chance done by date X".</td></tr>
+        <tr><td>Core metrics</td><td>Velocity, burndown, burnup, say/do ratio, sprint goal attainment.</td><td>Cycle time (percentiles), throughput, WIP, lead time, flow efficiency, CFD.</td></tr>
+        <tr><td>Meetings</td><td>Planning, daily, review, retro on a fixed cadence — natural stakeholder checkpoints.</td><td>Daily around the board, periodic replenishment and delivery review — lighter, continuous.</td></tr>
+        <tr><td>Roles</td><td>Product Owner, Scrum Master, dev team — prescribed.</td><td>None prescribed; keeps existing roles.</td></tr>
+        <tr><td>Best fit</td><td>Planned feature work, cross-team dependencies, deadline-driven roadmaps.</td><td>Support, ops, bug streams, continuous delivery, fast-churning priorities.</td></tr>
+        <tr><td>Failure mode</td><td>Ritual theater: ceremonies without commitment discipline; velocity gamed as a target.</td><td>Drift: no forecast, no cadence for stakeholders, WIP limits ignored → it's just a to-do list.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="grid2">
+      <div class="card sprint">
+        <span class="chip sprint">Why orgs move Kanban → Scrum</span>
+        <ul class="clean">
+          <li>Leadership wants dates and a roadmap, not a shrug.</li>
+          <li>Cross-team work needs synchronization points.</li>
+          <li>Scope drifts because nothing is ever committed.</li>
+          <li>No natural moment to inspect, demo, and adapt.</li>
+          <li>Stakeholders can't see progress on a cadence.</li>
+        </ul>
+      </div>
+      <div class="card flow">
+        <span class="chip flow">Why orgs move Scrum → Kanban</span>
+        <ul class="clean">
+          <li>Priorities churn faster than a two-week lock tolerates.</li>
+          <li>Commitments keep breaking → say/do erodes trust.</li>
+          <li>Interrupt-heavy work (support, incidents) wrecks sprints.</li>
+          <li>Ceremony overhead outweighs its value for the stream.</li>
+          <li>Team releases continuously anyway; the timebox is fiction.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="card both">
+      <span class="chip both">The pragmatic middle</span>
+      <p>WIP limits and cycle-time tracking survive perfectly well <em>inside</em> sprints ("Scrumban"). Suggesting this in an interview — keep the cadence for stakeholders, keep the flow discipline for the team — is the single cheapest way to sound pragmatic rather than dogmatic. Many transitions deliberately pass through a hybrid quarter.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SCRUM -->
+<section data-panel="scrum">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--sprint-deep)">Cadence-based delivery</p>
+      <h2>Scrum, compressed</h2>
+      <p>A fixed-length container (the sprint) with a plan at the front, a demo at the back, and a protected scope in between. Predictability is the product.</p>
+    </div>
+
+    <div class="grid3">
+      <div class="card sprint">
+        <span class="chip sprint">Roles</span>
+        <div class="metric"><span class="term">Product Owner</span><p>Owns the backlog and its order. One neck to wring for priority decisions.</p></div>
+        <div class="metric"><span class="term">Scrum Master</span><p>Owns the process: removes impediments, protects the timebox, coaches discipline.</p></div>
+        <div class="metric"><span class="term">Developers</span><p>Cross-functional team that self-selects how the committed scope gets built.</p></div>
+      </div>
+      <div class="card sprint">
+        <span class="chip sprint">Events (the cadence)</span>
+        <div class="metric"><span class="term">Sprint planning</span><p>Pick the sprint goal, pull items to capacity, commit. Inputs: refined backlog + velocity.</p></div>
+        <div class="metric"><span class="term">Daily scrum</span><p>15 min, plan the day against the sprint goal — not a status report to a manager.</p></div>
+        <div class="metric"><span class="term">Review</span><p>Demo working increment to stakeholders; gather steering input.</p></div>
+        <div class="metric"><span class="term">Retrospective</span><p>Inspect the process itself; leave with 1–2 concrete changes.</p></div>
+        <div class="metric"><span class="term">Refinement</span><p>Ongoing (not an official event): slice and estimate upcoming work so planning isn't a fight.</p></div>
+      </div>
+      <div class="card sprint">
+        <span class="chip sprint">Artifacts</span>
+        <div class="metric"><span class="term">Product backlog</span><p>Single ordered list of everything. Order = priority = the PO's job.</p></div>
+        <div class="metric"><span class="term">Sprint backlog</span><p>The committed slice + a plan to deliver it. Changes here are the exception, not the rule.</p></div>
+        <div class="metric"><span class="term">Increment + DoD</span><p>Working, releasable output meeting a hard Definition of Done. No DoD → velocity is fiction.</p></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="card trap">
+      <span class="chip trap">PMO watchpoints in a Kanban → Scrum transition</span>
+      <ul class="clean">
+        <li>Teams used to continuous reprioritization will keep injecting work mid-sprint — track scope churn from sprint one.</li>
+        <li>Don't promise leadership dates from the first velocity numbers; collect 3–4 sprints of baseline first ("early velocity lies").</li>
+        <li>Convert historical Kanban throughput into the initial capacity assumption so sprint one isn't a blind guess.</li>
+        <li>Agree an interrupt policy up front: a small fixed buffer per sprint + an explicit escalation rule for anything bigger.</li>
+        <li>Expect grief for lost flexibility; plan a hybrid quarter and pilot with 1–2 teams before rolling out.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ KANBAN -->
+<section data-panel="kanban">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--flow-deep)">Flow-based delivery</p>
+      <h2>Kanban, compressed</h2>
+      <p>Visualize the work, limit how much runs in parallel, measure the flow, improve the system. No prescribed roles or timeboxes — the board and the WIP limit do the managing.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card flow">
+        <span class="chip flow">The six practices</span>
+        <ul class="clean">
+          <li>Visualize the workflow — every state the work really passes through becomes a column.</li>
+          <li>Limit WIP — the control lever. Less parallel work = faster finishing (that's Little's Law, not opinion).</li>
+          <li>Manage flow — watch queues and blockers, not people's busyness.</li>
+          <li>Make policies explicit — what "done" means per column, how expedites work.</li>
+          <li>Feedback loops — replenishment, delivery review, ops review on a light rhythm.</li>
+          <li>Improve collaboratively — evolve the system with data (cycle time, CFD), not decrees.</li>
+        </ul>
+      </div>
+      <div class="card flow">
+        <span class="chip flow">Concepts interviewers probe</span>
+        <div class="metric"><span class="term">Pull, not push</span><p>Work enters a column only when capacity frees up. Push systems flood; pull systems flow.</p></div>
+        <div class="metric"><span class="term">Classes of service</span><p>Expedite / fixed-date / standard / intangible — different lanes, different policies. This is how urgency is handled without chaos.</p></div>
+        <div class="metric"><span class="term">Replenishment</span><p>The Kanban answer to sprint planning: a short, frequent "what do we pull next" decision.</p></div>
+        <div class="metric"><span class="term">Service level expectation</span><p>"85% of standard items finish within N days" — the commitment that replaces the sprint promise.</p></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="card trap">
+      <span class="chip trap">Where Kanban quietly fails (their pain — name it)</span>
+      <ul class="clean">
+        <li>No forecast: "when will the feature ship?" has no honest answer without throughput data + Monte Carlo, which most teams never set up.</li>
+        <li>No synchronization: multiple teams on one initiative drift apart with no shared cadence.</li>
+        <li>WIP limits get ignored → the board degrades into a wall of stickers, cycle time balloons.</li>
+        <li>No forced inspection moment: without reviews/retros on a clock, improvement depends on heroics.</li>
+        <li>Stakeholders experience it as opacity — continuous flow reads as "no news" to executives.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<!-- ============================================================ METRICS -->
+<section data-panel="metrics">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Every number, explained</p>
+      <h2>Metrics lab</h2>
+      <p>Each metric: what it measures, why the PMO cares, and the trap attached to it. The interactive widgets are the exact charts you'll be asked to read aloud.</p>
+    </div>
+
+    <h3 style="margin-top:6px">Cadence family — Scrum</h3>
+    <div class="spacer" style="height:12px"></div>
+    <div class="grid2">
+      <div class="card sprint">
+        <div class="metric"><span class="term">Velocity</span>
+          <p>Story points completed per sprint, averaged over the last 3–5 sprints. <span class="why">The forecasting engine: next-sprint capacity and "how many sprints to ship this epic."</span></p>
+          <p class="trapline"><b>Trap</b> — team-relative: never compare across teams. Never a target: teams inflate estimates (Goodhart's law). Needs 3–4 sprints to stabilize.</p></div>
+        <div class="metric"><span class="term">Say/do ratio</span>
+          <p>Percent of committed work actually delivered per sprint. <span class="why">The PMO's trust metric — it tells leadership whether a commitment means anything. Healthy ≈ 80–90%.</span></p>
+          <p class="trapline"><b>Trap</b> — a constant 100% usually means sandbagging, not excellence.</p></div>
+        <div class="metric"><span class="term">Sprint goal attainment</span>
+          <p>Did the sprint achieve its stated goal, regardless of ticket count. <span class="why">Complements say/do — a team can burn all its points and still miss the goal.</span></p></div>
+        <div class="metric"><span class="term">Scope churn</span>
+          <p>Points added/removed after planning. <span class="why">In a Kanban→Scrum transition, the metric to watch obsessively — old habits inject work.</span></p></div>
+      </div>
+      <div class="card sprint">
+        <div class="metric"><span class="term">Release / epic burnup</span>
+          <p>Two lines across sprints: total scope and completed work. <span class="why">Makes scope creep visible instead of hiding it — the roadmap conversation chart: "velocity X, scope grew Y, date moves Z."</span></p></div>
+        <div class="metric"><span class="term">Focus factor / capacity</span>
+          <p>Planned person-days vs. what converted into delivered work. <span class="why">De-idealizes planning; typical focus factor is 0.6–0.8 — meetings and interrupts eat the rest.</span></p></div>
+        <div class="metric"><span class="term">Escaped defects</span>
+          <p>Bugs found in production per release/sprint. <span class="why">The quality counterweight — velocity without it rewards shipping fast garbage.</span></p></div>
+        <div class="metric"><span class="term">Sprint burndown</span>
+          <p>Work remaining vs. days inside one sprint against an ideal diagonal. <span class="why">Answers "are we on track this sprint." Learn its pathologies in the lab below.</span></p></div>
+      </div>
+    </div>
+
+    <div class="lab">
+      <h3>Burndown pathology lab <span class="chip sprint" style="margin:0">interactive</span></h3>
+      <p style="color:var(--muted);font-size:15px">Toggle the three classic failure patterns and watch the shape change. In the interview, name the pattern before explaining it.</p>
+      <div class="controls">
+        <label><input type="checkbox" id="bdBlocked"> blocked days 3–4</label>
+        <label><input type="checkbox" id="bdScope"> scope injected day 6</label>
+        <label><input type="checkbox" id="bdBatch"> batch closing</label>
+      </div>
+      <svg id="bdChart" viewBox="0 0 560 268" width="100%" role="img" aria-label="Interactive sprint burndown chart"></svg>
+      <div class="readout" id="bdReadout"></div>
+    </div>
+
+    <h3 style="margin-top:34px">Flow family — Kanban</h3>
+    <div class="spacer" style="height:12px"></div>
+    <div class="grid2">
+      <div class="card flow">
+        <div class="metric"><span class="term">Cycle time</span>
+          <p>Elapsed time from work <em>started</em> to finished. <span class="why">The core flow metric — report it as a percentile ("85% within 6 days"), never an average.</span></p>
+          <p class="trapline"><b>Trap</b> — distributions are right-skewed; a few monsters drag the mean. The average lies, the P85 doesn't.</p></div>
+        <div class="metric"><span class="term">Lead time</span>
+          <p>From request <em>made</em> to delivered — includes backlog queue time. <span class="why">Cycle time is the team's view; lead time is the customer's. The gap = how long work sits waiting.</span></p></div>
+        <div class="metric"><span class="term">Throughput</span>
+          <p>Items completed per week (items, not points). <span class="why">Kanban's velocity — and the input to probabilistic forecasting.</span></p></div>
+        <div class="metric"><span class="term">WIP</span>
+          <p>Items in flight right now. <span class="why">The control lever of the whole system — WIP limits are math, not bureaucracy.</span></p></div>
+      </div>
+      <div class="card flow">
+        <div class="metric"><span class="term">Work item age</span>
+          <p>How long each <em>in-flight</em> item has been running. <span class="why">The leading indicator: "this ticket is 12 days old, our P85 is 6 — intervene now," before it becomes bad cycle-time data.</span></p></div>
+        <div class="metric"><span class="term">Flow efficiency</span>
+          <p>Active work time ÷ total cycle time. <span class="why">Typically a shocking 5–15%: work spends its life waiting in queues. Justifies attacking handoffs, not pushing people to type faster.</span></p></div>
+        <div class="metric"><span class="term">Blocked time</span>
+          <p>Time flagged as blocked + clustering of blocker reasons. <span class="why">Feeds impediment management — pure PMO territory.</span></p></div>
+        <div class="metric"><span class="term">Cumulative flow diagram</span>
+          <p>The signature chart — every health question is a geometric feature on it. <span class="why">Reading guide below.</span></p></div>
+      </div>
+    </div>
+
+    <div class="lab flowui">
+      <h3>Little's Law calculator <span class="chip flow" style="margin:0">interactive</span></h3>
+      <p style="color:var(--muted);font-size:15px">avg cycle time = avg WIP ÷ avg throughput. Consequence: you cannot lower cycle time while letting WIP grow — and adding people without cutting WIP won't fix it.</p>
+      <div class="controls">
+        <label>WIP <input type="range" id="llWip" min="1" max="30" value="12"> <span id="llWipV">12</span> items</label>
+        <label>throughput <input type="range" id="llTp" min="1" max="20" value="6"> <span id="llTpV">6</span> items/wk</label>
+      </div>
+      <div class="readout" id="llOut"></div>
+    </div>
+
+    <div class="lab flowui">
+      <h3>Reading a CFD</h3>
+      <svg viewBox="0 0 620 292" width="100%" role="img" aria-label="Annotated cumulative flow diagram">
+        <text x="46" y="26">cumulative items</text>
+        <polygon points="46,86 186,81 326,76 466,68 606,60 606,106 466,132 326,155 186,181 46,212" fill="#B4B2A9" opacity=".35"/>
+        <polygon points="46,212 186,181 326,155 466,132 606,106 606,134 466,163 326,190 186,212 46,230" fill="#EF9F27" opacity=".5"/>
+        <polygon points="46,230 186,212 326,190 466,163 606,134 606,230" fill="#0B7A66" opacity=".5"/>
+        <line x1="46" y1="40" x2="46" y2="230" class="axis"/><line x1="46" y1="230" x2="606" y2="230" class="axis"/>
+        <text x="112" y="146">to do</text>
+        <text x="392" y="152" text-anchor="middle">in progress</text>
+        <text x="512" y="200">done</text>
+        <line x1="208" y1="176" x2="392" y2="176" stroke="#1B2421" stroke-width="1.3"/>
+        <path d="M214 172l-7 4 7 4 M386 172l7 4-7 4" fill="none" stroke="#1B2421" stroke-width="1.3"/>
+        <text x="300" y="168" text-anchor="middle" fill="#1B2421">cycle time ↔</text>
+        <line x1="546" y1="122" x2="546" y2="142" stroke="#1B2421" stroke-width="1.3"/>
+        <path d="M542 128l4-7 4 7 M542 136l4 7 4-7" fill="none" stroke="#1B2421" stroke-width="1.3"/>
+        <text x="556" y="134" fill="#1B2421">WIP ↕</text>
+        <text x="326" y="254" text-anchor="middle">time →</text>
+        <text x="46" y="282">widening band = bottleneck · flat done-edge = nothing ships · converging bands = work drying up</text>
+      </svg>
+    </div>
+
+    <div class="lab flowui">
+      <h3>Monte Carlo forecaster <span class="chip flow" style="margin:0">interactive</span></h3>
+      <p style="color:var(--muted);font-size:15px">Flow's answer to "when will it be done": simulate delivery thousands of times using historical weekly throughput <span class="path">[3, 5, 4, 2, 6, 4, 3, 5, 4, 7]</span> and quote a probability, not a promise.</p>
+      <div class="controls">
+        <label>backlog <input type="range" id="mcItems" min="10" max="120" value="40"> <span id="mcItemsV">40</span> items</label>
+        <button class="btn" id="mcRun" type="button">Run 5,000 simulations</button>
+      </div>
+      <div class="readout" id="mcOut">Press run — results appear here.</div>
+    </div>
+
+    <h3 style="margin-top:34px">Cross-cutting — what the PMO answers for</h3>
+    <div class="spacer" style="height:12px"></div>
+    <div class="grid2">
+      <div class="card both">
+        <div class="metric"><span class="term">Forecast accuracy / predictability</span>
+          <p>Promised dates vs. actuals over time. <span class="why">Ultimately the only metric leadership judges a PMO on; velocity and throughput are just the two engines that feed it.</span></p></div>
+        <div class="metric"><span class="term">Time to market</span>
+          <p>Idea → production, end to end across teams. <span class="why">Broader than lead time: spans discovery, build, and release.</span></p></div>
+      </div>
+      <div class="card both">
+        <div class="metric"><span class="term">Defect density / escaped rate</span>
+          <p>Quality guardrails so neither velocity nor throughput gets optimized at quality's expense.</p></div>
+        <div class="metric"><span class="term">Cost of delay & WSJF</span>
+          <p>Value lost per unit of delay; WSJF = cost of delay ÷ duration, used to sequence work. <span class="why">Heavy in SAFe-flavored PMOs — know it by name.</span></p></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="card trap">
+      <span class="chip trap">Traps to name unprompted (the differentiators)</span>
+      <ul class="clean">
+        <li>Velocity compared across teams, or set as a target — both destroy it.</li>
+        <li>Average cycle time instead of percentiles — skew makes it meaningless.</li>
+        <li>Burndowns that cliff on the last day — batch closing; the chart is theater.</li>
+        <li>A 100% say/do ratio — sandbagging, not excellence.</li>
+        <li>Adding people to cut cycle time without cutting WIP — Little's Law says no.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<!-- ============================================================ JIRA -->
+<section data-panel="jira">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Hands-on credibility</p>
+      <h2>Setting both up in Jira</h2>
+      <p>Exact click-paths for a working Scrum board and a working Kanban board, plus how to run a live transition without losing history. Menu wording shifts slightly between Jira versions — the structure below doesn't.</p>
+    </div>
+
+    <div class="card both" style="margin-bottom:22px">
+      <span class="chip both">Decision zero: team-managed vs company-managed</span>
+      <p style="font-size:15.5px;color:var(--muted)">Every Jira project is one of two kinds. <strong style="color:var(--ink)">Team-managed</strong>: settings live inside the project, teams self-serve, quick to spin up — but each project is an island. <strong style="color:var(--ink)">Company-managed</strong>: shared workflows, screens, and field schemes administered centrally — harder to change, but reports and statuses are comparable across teams. <em>A PMO standardizing an org almost always wants company-managed</em>, because cross-team reporting is the whole point of the transition. Say this in the interview; most candidates don't know the difference exists.</p>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="color:var(--sprint-deep)">Scrum project, step by step</h3>
+        <div class="spacer" style="height:10px"></div>
+        <details open><summary><span class="num">01</span>Create the project</summary><div class="body">
+          <p><span class="path">Projects → Create project → Scrum template</span>, then choose company-managed (see decision zero). This provisions a backlog view, a sprint board, and the Scrum report pack.</p></div></details>
+        <details><summary><span class="num">02</span>Shape the backlog</summary><div class="body">
+          <p>Open <span class="path">Backlog</span>. Create epics for the big rocks, stories beneath them, and rank by dragging — rank order <em>is</em> the priority signal. Turn on the Epic panel to filter by initiative.</p></div></details>
+        <details><summary><span class="num">03</span>Turn on estimation</summary><div class="body">
+          <p><span class="path">Board settings → Estimation → Story points</span> (team-managed: <span class="path">Project settings → Features</span>). Without an estimation field there is no velocity, and without velocity there is no forecast — do this before sprint one.</p></div></details>
+        <details><summary><span class="num">04</span>Map columns to a real workflow</summary><div class="body">
+          <p><span class="path">Board settings → Columns</span>: map statuses (e.g. To do / In progress / In review / Done) onto columns. The last column must mean <em>releasably done</em> — that column is your Definition of Done made physical, and it's what makes the burndown honest.</p></div></details>
+        <details><summary><span class="num">05</span>Create and start the sprint</summary><div class="body">
+          <p>In the backlog: <span class="path">Create sprint</span>, drag committed items in, then <span class="path">Start sprint</span> — set duration (2 weeks default) and write a one-sentence sprint goal. The goal is what the review demos against and what "attainment" is measured on.</p></div></details>
+        <details><summary><span class="num">06</span>Wire the reports</summary><div class="body">
+          <p>Under <span class="path">Reports</span>: Burndown (in-sprint tracking), Velocity chart (capacity for planning), Burnup (scope creep), Sprint report (say/do evidence — it lists items added and removed after start, i.e. your scope-churn audit trail).</p></div></details>
+        <details><summary><span class="num">07</span>Quality-of-life config</summary><div class="body">
+          <p>Quick filters (<span class="path">Board settings → Quick filters</span>) for "mine" / "blocked" / "expedite"; swimlanes by epic for review day; an automation rule that flags issues added to an active sprint — your live scope-churn alarm.</p></div></details>
+      </div>
+
+      <div>
+        <h3 style="color:var(--flow-deep)">Kanban project, step by step</h3>
+        <div class="spacer" style="height:10px"></div>
+        <details open><summary><span class="num">01</span>Create the project</summary><div class="body">
+          <p><span class="path">Projects → Create project → Kanban template</span>. You get a board with default columns and the flow report pack (CFD + control chart).</p></div></details>
+        <details><summary><span class="num">02</span>Model the real workflow</summary><div class="body">
+          <p><span class="path">Board settings → Columns</span>: add a column for every state work actually passes through — including the queues (e.g. "Ready for review"). Hidden queues are where cycle time goes to die; making them columns makes the wait measurable.</p></div></details>
+        <details><summary><span class="num">03</span>Enable the Kanban backlog</summary><div class="body">
+          <p><span class="path">Board settings → Columns → Kanban backlog</span>: drag the backlog status into the backlog section. This gives you a replenishment view separate from the board, so the first column stays a short "ready" queue rather than a 400-item dump.</p></div></details>
+        <details><summary><span class="num">04</span>Set WIP limits</summary><div class="body">
+          <p>Same Columns screen: set a max (and optionally min) per column. Jira highlights a breached column in red — that highlight is the daily-standup conversation starter. Start with limits ≈ team size + 1 for "in progress" and tighten from data.</p></div></details>
+        <details><summary><span class="num">05</span>Add classes of service</summary><div class="body">
+          <p><span class="path">Board settings → Swimlanes → by query (JQL)</span>: an "Expedite" lane like <span class="path">priority = Highest OR flagged = Impediment</span>. Explicit policy: expedite lane holds max 1 item and preempts everything — urgency without chaos.</p></div></details>
+        <details><summary><span class="num">06</span>Wire the flow reports</summary><div class="body">
+          <p><span class="path">Reports → Cumulative flow diagram</span> (bottlenecks, WIP over time) and <span class="path">Control chart</span> (cycle time per item with rolling average — read percentiles here, not means). These two are the source of your throughput and cycle-time baselines.</p></div></details>
+        <details><summary><span class="num">07</span>Releases without sprints</summary><div class="body">
+          <p>Use <span class="path">Versions</span> and the board's <span class="path">Release</span> button to cut a release from the Done column at any moment — the Kanban replacement for the end-of-sprint ship ritual.</p></div></details>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="card both">
+      <span class="chip both">Running the actual transition in Jira (the interview gold)</span>
+      <ul class="clean">
+        <li>Boards are views over a filter — you can add a <em>Scrum board on the same project and filter</em> as the existing Kanban board and run both during the hybrid quarter. No migration, no history loss.</li>
+        <li>Before switching, export the Control chart baseline: median + P85 cycle time and weekly throughput. Throughput converts directly into the first sprint's capacity assumption.</li>
+        <li>Keep WIP thinking alive on the sprint board: column constraints work there too (issue-count based), and the CFD remains available.</li>
+        <li>Standardize workflows/statuses across pilot teams first (company-managed schemes) or cross-team velocity and reporting will never be comparable.</li>
+        <li>Automation rules to set up on day one: flag mid-sprint additions, auto-label expedites, notify when an item's age passes the old P85.</li>
+      </ul>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>Question from leadership</th><th class="s">Scrum answer (report)</th><th class="k">Kanban answer (report)</th></tr></thead>
+      <tbody>
+        <tr><td>Are we on track right now?</td><td>Sprint burndown</td><td>Work item age vs. P85</td></tr>
+        <tr><td>When will this scope ship?</td><td>Velocity ÷ remaining points → burnup projection</td><td>Monte Carlo on throughput (Control chart data)</td></tr>
+        <tr><td>Can we trust their promises?</td><td>Sprint report → say/do trend</td><td>Cycle-time SLE hit rate</td></tr>
+        <tr><td>Where is delivery stuck?</td><td>Sprint report + flagged impediments</td><td>CFD widening band + blocked time</td></tr>
+        <tr><td>Did scope grow?</td><td>Burnup scope line, scope-churn log</td><td>Backlog arrival rate vs. throughput on CFD</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ DRILL -->
+<section data-panel="drill">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Rehearse, don't recite</p>
+      <h2>Interview drill</h2>
+      <p>Your specific scenario: they're moving Kanban → Scrum while your org moves Scrum → Kanban. That's an asset — you've watched an organization outgrow each model. Drill the story, then the cards, then the quiz.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card sprint">
+        <span class="chip sprint">Your narrative, in four beats</span>
+        <ul class="clean">
+          <li><strong>Name their pain first:</strong> Kanban at scale loses forecasting, sync points, and stakeholder cadence — "you presumably need predictability; that's exactly what sprints buy."</li>
+          <li><strong>Reframe the reverse move:</strong> "We went the other way because priorities churned faster than a two-week lock — so I've lived deeply in the model you're building, and I know exactly what your teams will miss."</li>
+          <li><strong>Show the Sprint muscles:</strong> commitment discipline, DoD, protecting scope, velocity baselining, refinement hygiene, a buffer + escalation rule for urgencies.</li>
+          <li><strong>Show transition leadership:</strong> resistance is normal, hybrid quarter, pilot teams, metrics translated not discarded.</li>
+        </ul>
+      </div>
+      <div class="card flow">
+        <span class="chip flow">Questions to ask them</span>
+        <ul class="clean">
+          <li>What pain is driving the switch — forecasting, cross-team sync, or stakeholder trust?</li>
+          <li>Which teams pilot first, and what's the rollback criterion?</li>
+          <li>What will you deliberately keep from Kanban? (Suggest WIP limits + cycle-time tracking inside sprints.)</li>
+          <li>Who owns the velocity → roadmap translation today, and what do execs currently see?</li>
+        </ul>
+        <p class="note">Closer to memorize: "I've watched an organization outgrow each model — so I don't sell methodology, I match the operating model to what the business needs to promise."</p>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <h3>Likely questions, model answers</h3>
+    <div class="spacer" style="height:10px"></div>
+    <details><summary><span class="num">Q1</span>"Why are we right to move from Kanban to Scrum?"</summary><div class="body">
+      <p>Don't cheerlead — diagnose. "If the business needs date commitments, cross-team synchronization, and a stakeholder cadence, Scrum's timebox provides all three by construction. The cost is flexibility, so I'd protect an interrupt policy and keep flow metrics alive underneath." Balanced beats enthusiastic.</p></div></details>
+    <details><summary><span class="num">Q2</span>"Your company is going the opposite way. Doesn't that mean Scrum failed?"</summary><div class="body">
+      <p>"It means the context changed: our priority churn outpaced the timebox, so commitments kept breaking and eroding trust — the honest fix was flow. Your context is the mirror image: you need the predictability we were giving up. Same principle both times: the operating model serves what the business must promise."</p></div></details>
+    <details><summary><span class="num">Q3</span>"How would you forecast delivery in the first month, before velocity exists?"</summary><div class="body">
+      <p>"I wouldn't promise from sprint-one velocity — early velocity lies. I'd convert historical throughput and cycle-time baselines from the Kanban era (Jira control chart) into an initial capacity assumption, label all forecasts as provisional for 3–4 sprints, then switch to velocity with a confidence range."</p></div></details>
+    <details><summary><span class="num">Q4</span>"How do you handle urgent work mid-sprint?"</summary><div class="body">
+      <p>"Policy, not heroics: a small fixed buffer (10–15% of capacity) for true interrupts, an explicit swap rule — something of equal size leaves when something enters — and an escalation path for anything bigger. Then I track scope churn per sprint so the exception can't silently become the norm."</p></div></details>
+    <details><summary><span class="num">Q5</span>"What will the teams hate about this transition, and what do you do about it?"</summary><div class="body">
+      <p>"They'll grieve continuous reprioritization and resist scope lock — expect smuggled work. I'd run a hybrid quarter (Scrumban), pilot with one or two teams, keep WIP limits on the sprint board, and let the retro own the pace of tightening. Adoption is the deliverable, not the ceremony checklist."</p></div></details>
+    <details><summary><span class="num">Q6</span>"Which metrics would you put on the exec dashboard?"</summary><div class="body">
+      <p>"Three: say/do trend (can promises be trusted), burnup with scope line (are dates moving and why), escaped defects (is speed costing quality). Velocity stays inside the teams — the moment it's an exec KPI, it gets gamed."</p></div></details>
+
+    <div class="spacer"></div>
+    <h3>Flashcards <span class="score" id="fcCount"></span></h3>
+    <p style="color:var(--muted);font-size:15px;margin-bottom:14px">Click to flip. Arrow keys work too.</p>
+    <div class="fc-stage">
+      <button class="fc" id="fcCard" aria-live="polite">
+        <span class="face front"><span class="hint" id="fcTag"></span><span class="term-big" id="fcTerm"></span><span class="hint">tap / space to flip</span></span>
+        <span class="face back"><p id="fcDef"></p><p class="trapline" id="fcTrap"></p></span>
+      </button>
+      <div class="fc-nav">
+        <button class="btn ghost" id="fcPrev" type="button">← prev</button>
+        <button class="btn ghost" id="fcShuffle" type="button">shuffle</button>
+        <button class="btn" id="fcNext" type="button">next →</button>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <h3>The quiz <span class="score" id="quizBest"></span></h3>
+    <p style="color:var(--muted);font-size:15px;margin-bottom:14px">Ten questions, instant explanations. 8+ and you're interview-ready.</p>
+    <div id="quiz"></div>
+    <div class="controls">
+      <button class="btn" id="quizSubmit" type="button">Check answers</button>
+      <button class="btn ghost" id="quizReset" type="button">Reset</button>
+      <span class="score" id="quizScore"></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">cadence ⇄ flow · single-file study site · no trackers, no build step · good luck in the room</div>
+</footer>
+<script>
+/* ---------------- tabs + hash routing ---------------- */
+const tabs = [...document.querySelectorAll('.tab')];
+const panels = [...document.querySelectorAll('[data-panel]')];
+function activate(name, push){
+  if(!panels.some(p => p.dataset.panel === name)) name = 'overview';
+  tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+  panels.forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+  if(push) history.replaceState(null, '', '#' + name);
+  window.scrollTo({top:0, behavior:'auto'});
+}
+tabs.forEach(t => t.addEventListener('click', () => activate(t.dataset.tab, true)));
+window.addEventListener('hashchange', () => activate(location.hash.slice(1), false));
+activate(location.hash.slice(1) || 'overview', false);
+
+/* ---------------- burndown pathology lab ---------------- */
+const bdChart = document.getElementById('bdChart');
+const bdReadout = document.getElementById('bdReadout');
+const bdFlags = ['bdBlocked','bdScope','bdBatch'].map(id => document.getElementById(id));
+function renderBurndown(){
+  const [blocked, scope, batch] = bdFlags.map(el => el.checked);
+  const total = 40;
+  let burn = batch ? [1,0,1,0,1,1,1,1,17,17] : [2,5,4,5,4,5,5,4,3,3];
+  burn = burn.slice();
+  if(blocked){ burn[2] = 0; burn[3] = 0; }
+  const rem = [total];
+  for(let d = 1; d <= 10; d++){
+    let r = rem[d-1] - burn[d-1];
+    if(scope && d === 6) r += 6;
+    rem.push(Math.max(0, r));
+  }
+  const maxPts = Math.max(total, ...rem);
+  const x = d => 50 + d * 49;
+  const y = p => 224 - (p / maxPts) * 200;
+  let s = '';
+  s += `<line x1="50" y1="18" x2="50" y2="224" class="axis"/>`;
+  s += `<line x1="50" y1="224" x2="540" y2="224" class="axis"/>`;
+  s += `<text x="50" y="12">pts remaining</text>`;
+  for(let d = 0; d <= 10; d += 2) s += `<text x="${x(d)}" y="242" text-anchor="middle">${d}</text>`;
+  s += `<text x="295" y="262" text-anchor="middle">sprint day</text>`;
+  s += `<line x1="${x(0)}" y1="${y(total)}" x2="${x(10)}" y2="${y(0)}" class="ideal"/>`;
+  s += `<polyline class="actual" points="${rem.map((p,d) => x(d) + ',' + y(p)).join(' ')}"/>`;
+  rem.forEach((p,d) => { s += `<circle cx="${x(d)}" cy="${y(p)}" r="3" fill="#4A43B5"/>`; });
+  bdChart.innerHTML = s;
+  const notes = [];
+  if(blocked) notes.push('<b>flat segment (d3–4)</b> → work blocked, or the board simply isn\'t updated');
+  if(scope)   notes.push('<b>upward bump (d6)</b> → scope injected mid-sprint; the commitment-discipline problem a Kanban→Scrum transition must fix');
+  if(batch)   notes.push('<b>cliff at the end</b> → tickets closed in batches; the chart told you nothing all sprint');
+  if(!notes.length) notes.push('healthy descent: tracks the ideal with normal wobble — boring is good');
+  const left = rem[10];
+  if(left > 0) notes.push(`outcome: sprint ends with <b>${left} pts remaining</b> → this shows up in the say/do ratio`);
+  bdReadout.innerHTML = notes.join('<br>');
+}
+bdFlags.forEach(el => el.addEventListener('change', renderBurndown));
+renderBurndown();
+
+/* ---------------- Little's Law ---------------- */
+const llWip = document.getElementById('llWip'), llTp = document.getElementById('llTp');
+function renderLL(){
+  const wip = +llWip.value, tp = +llTp.value;
+  document.getElementById('llWipV').textContent = wip;
+  document.getElementById('llTpV').textContent = tp;
+  const ct = wip / tp;
+  document.getElementById('llOut').innerHTML =
+    `cycle time = ${wip} ÷ ${tp} = <b>${ct.toFixed(1)} weeks</b> (≈ ${(ct*5).toFixed(0)} working days per item)<br>` +
+    `halve WIP → <b>${(ct/2).toFixed(1)} weeks</b>, throughput unchanged. That's why WIP limits exist.`;
+}
+[llWip, llTp].forEach(el => el.addEventListener('input', renderLL));
+renderLL();
+
+/* ---------------- Monte Carlo ---------------- */
+const mcSamples = [3,5,4,2,6,4,3,5,4,7];
+const mcItems = document.getElementById('mcItems');
+mcItems.addEventListener('input', () => document.getElementById('mcItemsV').textContent = mcItems.value);
+document.getElementById('mcRun').addEventListener('click', () => {
+  const n = +mcItems.value, runs = 5000, results = [];
+  for(let r = 0; r < runs; r++){
+    let done = 0, weeks = 0;
+    while(done < n && weeks < 400){
+      done += mcSamples[Math.floor(Math.random() * mcSamples.length)];
+      weeks++;
+    }
+    results.push(weeks);
+  }
+  results.sort((a,b) => a - b);
+  const pct = p => results[Math.floor(runs * p)];
+  document.getElementById('mcOut').innerHTML =
+    `${n} items → <b>${pct(.5)} wks</b> at 50% confidence · <b>${pct(.85)} wks</b> at 85% · <b>${pct(.95)} wks</b> at 95%<br>` +
+    `quote the 85% number to stakeholders — "likely" is a probability, not a hope.`;
+});
+
+/* ---------------- flashcards ---------------- */
+const CARDS = [
+ {g:'SPRINT', t:'Velocity', d:'Story points completed per sprint, averaged over 3–5 sprints. Feeds capacity planning and release forecasting.', x:'Never compare across teams; never set as a target (Goodhart). Needs 3–4 sprints to stabilize.'},
+ {g:'SPRINT', t:'Sprint burndown', d:'Work remaining vs. days inside one sprint against an ideal diagonal — "are we on track this sprint."', x:'Flat = blocked/unupdated board; bump = scope injected; last-day cliff = batch closing (chart is theater).'},
+ {g:'SPRINT', t:'Release burnup', d:'Total scope line + completed line across sprints. Makes scope creep visible and drives the date conversation.', x:'Reading only the completed line hides why the date moved.'},
+ {g:'SPRINT', t:'Say/do ratio', d:'Percent of committed work delivered per sprint. The trust metric behind every promise the PMO relays upward.', x:'Constant 100% = sandbagging. Healthy ≈ 80–90%.'},
+ {g:'SPRINT', t:'Sprint goal attainment', d:'Did the sprint achieve its stated goal, independent of ticket count.', x:'A team can burn all points and still miss the goal — track both.'},
+ {g:'SPRINT', t:'Scope churn', d:'Points added/removed after sprint planning. The commitment-discipline gauge.', x:'The number to watch obsessively in a Kanban→Scrum transition.'},
+ {g:'SPRINT', t:'Focus factor', d:'Planned capacity vs. what converted into delivered work; typically 0.6–0.8.', x:'Planning at 1.0 guarantees a missed commitment.'},
+ {g:'SPRINT', t:'Escaped defects', d:'Production bugs per sprint/release — the quality counterweight to speed metrics.', x:'Velocity without it rewards shipping fast garbage.'},
+ {g:'FLOW', t:'Cycle time', d:'Started → finished per item. Report as percentiles: "85% of items complete within 6 days."', x:'Right-skewed distribution: the average lies, the P85 doesn\'t.'},
+ {g:'FLOW', t:'Lead time', d:'Requested → delivered, including backlog queue time. The customer\'s clock.', x:'Gap vs. cycle time = how long work sits waiting before anyone starts.'},
+ {g:'FLOW', t:'Throughput', d:'Items completed per week (items, not points). Kanban\'s velocity and the Monte Carlo input.', x:'Points-based throughput across teams is the same trap as comparing velocity.'},
+ {g:'FLOW', t:'WIP', d:'Items in flight right now. Limiting it is the control lever of the entire system.', x:'You cannot lower cycle time while letting WIP grow — it\'s math, not policy.'},
+ {g:'FLOW', t:'Little\'s Law', d:'avg cycle time = avg WIP ÷ avg throughput. The equation tying the flow family together.', x:'Consequence: adding people without cutting WIP won\'t cut cycle time.'},
+ {g:'FLOW', t:'Cumulative flow diagram', d:'Stacked bands over time. Band thickness = WIP; horizontal gap between edges = cycle time.', x:'Widening band = bottleneck; flat done-edge = nothing ships; converging bands = work drying up.'},
+ {g:'FLOW', t:'Work item age', d:'How long each in-flight item has run so far — the leading indicator.', x:'"12 days old vs. P85 of 6 — intervene now," before it becomes bad cycle-time data.'},
+ {g:'FLOW', t:'Flow efficiency', d:'Active time ÷ total cycle time; real-world values are often 5–15%.', x:'Justifies attacking queues and handoffs, not pushing people to work faster.'},
+ {g:'BOTH', t:'Forecast accuracy', d:'Promised vs. actual dates over time — the only metric leadership truly judges a PMO on.', x:'Velocity and throughput are just the two engines that feed it.'},
+ {g:'BOTH', t:'Cost of delay / WSJF', d:'Value lost per unit of delay; WSJF = CoD ÷ duration, used to sequence work.', x:'Know it by name — heavy in SAFe-flavored PMOs.'},
+];
+let fcIdx = 0;
+const fcCard = document.getElementById('fcCard');
+function renderCard(){
+  const c = CARDS[fcIdx];
+  fcCard.classList.remove('flip');
+  document.getElementById('fcTag').textContent = c.g;
+  document.getElementById('fcTerm').textContent = c.t;
+  document.getElementById('fcDef').textContent = c.d;
+  document.getElementById('fcTrap').innerHTML = '<b>Trap</b> — ' + c.x;
+  document.getElementById('fcCount').textContent = (fcIdx + 1) + ' / ' + CARDS.length;
+}
+fcCard.addEventListener('click', () => fcCard.classList.toggle('flip'));
+document.getElementById('fcNext').addEventListener('click', () => { fcIdx = (fcIdx + 1) % CARDS.length; renderCard(); });
+document.getElementById('fcPrev').addEventListener('click', () => { fcIdx = (fcIdx - 1 + CARDS.length) % CARDS.length; renderCard(); });
+document.getElementById('fcShuffle').addEventListener('click', () => {
+  for(let i = CARDS.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [CARDS[i], CARDS[j]] = [CARDS[j], CARDS[i]]; }
+  fcIdx = 0; renderCard();
+});
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if(!document.querySelector('[data-panel="drill"]').classList.contains('active')) return;
+  if(e.key === 'ArrowRight'){ fcIdx = (fcIdx + 1) % CARDS.length; renderCard(); }
+  if(e.key === 'ArrowLeft'){ fcIdx = (fcIdx - 1 + CARDS.length) % CARDS.length; renderCard(); }
+});
+renderCard();
+
+/* ---------------- quiz ---------------- */
+const QUIZ = [
+ {q:'Leadership asks you to rank teams by velocity. You should…', o:['Publish the ranking — transparency helps','Normalize points first, then rank','Refuse: velocity is team-relative and gaming starts the moment it becomes a target','Rank by velocity per developer'], a:2,
+  w:'Points are a local currency. Comparing or targeting velocity destroys it (Goodhart\'s law) — teams simply inflate estimates.'},
+ {q:'The honest way to report cycle time to stakeholders:', o:['The average','The median only','A percentile, e.g. "85% of items finish within 6 days"','Fastest item as the benchmark'], a:2,
+  w:'Cycle-time distributions are right-skewed; a few monsters drag the mean. Percentiles survive the skew.'},
+ {q:'Little\'s Law states:', o:['throughput = WIP × cycle time','cycle time = WIP ÷ throughput','WIP = cycle time ÷ throughput','lead time = cycle time + WIP'], a:1,
+  w:'CT = WIP ÷ TP. Consequence: you can\'t cut cycle time while WIP grows, and adding people without cutting WIP won\'t help.'},
+ {q:'A burndown line that is flat for three days most likely means:', o:['The team is ahead of schedule','Scope was removed','Work is blocked, or nobody updates the board','The sprint goal was met early'], a:2,
+  w:'No burn = no completions being registered. Either an impediment or a dead board — both are PMO business.'},
+ {q:'A team reports 100% say/do for six sprints straight. Best read:', o:['Elite performance — showcase them','Probably sandbagging: commitments are set safely low','Their velocity must be rising','The Scrum Master is doing great work'], a:1,
+  w:'Healthy say/do is ~80–90%. Perfect scores usually mean under-commitment, which quietly wastes capacity.'},
+ {q:'On a CFD, the "in review" band keeps getting thicker. That means:', o:['Review is getting faster','A bottleneck is forming at review','Scope was cut','Throughput is rising'], a:1,
+  w:'Band thickness = WIP in that state. A widening band = arrivals outpace exits = bottleneck.'},
+ {q:'Best seed for the first sprint\'s capacity when a team moves Kanban → Scrum:', o:['A blind guess, refined later','Another team\'s velocity','Historical throughput from the Kanban era','Manager\'s estimate of team strength'], a:2,
+  w:'Throughput (items/week, from the control chart/CFD) converts into a defensible starting capacity — the "I can translate both metric systems" move.'},
+ {q:'Where do you set WIP limits in Jira?', o:['Project settings → Access','Board settings → Columns (min/max per column)','Filters → Advanced','On each issue individually'], a:1,
+  w:'Board settings → Columns; Jira highlights a breached column in red — the daily conversation starter.'},
+ {q:'Sound mid-sprint policy for urgent work:', o:['Never allow anything in — the timebox is sacred','Allow everything — customer first','Small fixed buffer + equal-size swap rule + explicit escalation path, with churn tracked','Extend the sprint when interrupts land'], a:2,
+  w:'Policy beats heroics: bounded flexibility keeps commitments meaningful, and tracking churn stops the exception becoming the norm.'},
+ {q:'Lead time differs from cycle time because it also includes:', o:['Code review time','Time waiting in the backlog before work starts','Time in testing','Deployment time'], a:1,
+  w:'Lead = requested → delivered (customer\'s clock). Cycle = started → finished (team\'s clock). The gap is queue time.'},
+];
+const quizEl = document.getElementById('quiz');
+function buildQuiz(){
+  quizEl.innerHTML = QUIZ.map((item, i) =>
+    `<div class="q" data-q="${i}"><h4><span class="qn">${String(i+1).padStart(2,'0')}</span>${item.q}</h4>` +
+    item.o.map((opt, j) => `<label><input type="radio" name="q${i}" value="${j}"> <span>${opt}</span></label>`).join('') +
+    `<div class="why">${item.w}</div></div>`).join('');
+  document.getElementById('quizScore').textContent = '';
+}
+document.getElementById('quizSubmit').addEventListener('click', () => {
+  let score = 0;
+  QUIZ.forEach((item, i) => {
+    const box = quizEl.querySelector(`[data-q="${i}"]`);
+    const pick = box.querySelector('input:checked');
+    box.classList.remove('correct','wrong');
+    if(pick && +pick.value === item.a){ score++; box.classList.add('correct'); }
+    else box.classList.add('wrong');
+  });
+  document.getElementById('quizScore').textContent = score + ' / ' + QUIZ.length + (score >= 8 ? ' — room-ready' : ' — run it back');
+  try{
+    const best = Math.max(score, +(localStorage.getItem('quizBest') || 0));
+    localStorage.setItem('quizBest', best);
+    document.getElementById('quizBest').textContent = 'best: ' + best + '/' + QUIZ.length;
+  }catch(e){}
+});
+document.getElementById('quizReset').addEventListener('click', buildQuiz);
+try{
+  const best = localStorage.getItem('quizBest');
+  if(best) document.getElementById('quizBest').textContent = 'best: ' + best + '/' + QUIZ.length;
+}catch(e){}
+buildQuiz();
+</script>
+</body>
+</html>
